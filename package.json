@@ -1,0 +1,45 @@
+{
+  "name": "obsession",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Obsession - plan annual and monthly goals with AI-generated daily notes",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c red,yellow \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:client": "vite",
+    "build": "tsc -b && vite build && tsc -p tsconfig.server.json",
+    "start": "node dist-server/index.js",
+    "test": "node --import tsx --test server/tests/api.test.ts",
+    "typecheck": "tsc -b --pretty false && tsc -p tsconfig.server.json --noEmit --pretty false"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource/cinzel": "^6.0.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "framer-motion": "^15.0.4",
+    "lucide-react": "^1.97.0",
+    "pdfkit": "^0.21.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/pdfkit": "^0.17.7",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
