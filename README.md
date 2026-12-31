@@ -21,6 +21,8 @@ npm run dev
 
 Open **http://localhost:5173**. The API runs on **http://localhost:3001** and Vite proxies `/api` to it.
 
+On Windows you can also double-click **`run.cmd`** in the project folder (or run `.\run.cmd` in a terminal). It installs dependencies if they are missing, starts the dev server, and opens http://localhost:5173 in your browser.
+
 On the very first run the database is created at `data/obsession.db` and seeded with a sample set of goals and tasks so every view has something to show. See [Sample data](#sample-data) for how to remove it.
 
 ### Production build
