@@ -1257,6 +1257,1227 @@
   }
 }
 
+/* ===========================================================================
+   Daily Goal Board
+   Setup cards, animated SVG icons, rings, the 24-hour chart and its panels.
+   Only tokens are used for colour, and only transform/opacity/filter animate.
+=========================================================================== */
+@layer components {
+  .board-root {
+    min-width: 0;
+  }
+
+  /* ------------------------------------------------------------ setup cards */
+  .setup-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    transition: border-color 220ms ease, box-shadow 220ms ease;
+  }
+  .setup-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    right: 1rem;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-gold-300) 58%, transparent) 35%,
+      color-mix(in srgb, var(--color-blood-400) 62%, transparent) 65%,
+      transparent
+    );
+    pointer-events: none;
+  }
+  .setup-card[data-met="true"] {
+    border-color: color-mix(in srgb, var(--color-gold-300) 62%, transparent);
+    box-shadow:
+      0 26px 50px -30px color-mix(in srgb, var(--color-blood-900) 90%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-gold-300) 22%, transparent),
+      0 18px 44px -26px color-mix(in srgb, var(--color-gold-300) 58%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-gold-200) 18%, transparent);
+  }
+  .setup-card[data-over="true"] {
+    border-color: color-mix(in srgb, var(--color-blood-400) 78%, transparent);
+    box-shadow:
+      0 26px 50px -30px color-mix(in srgb, var(--color-blood-900) 90%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-blood-400) 34%, transparent),
+      0 18px 44px -26px color-mix(in srgb, var(--color-blood-400) 66%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-blood-300) 18%, transparent);
+  }
+
+  .setup-open {
+    appearance: none;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.8rem;
+    width: 100%;
+    margin: 0;
+    padding: 1.1rem 1.1rem 1rem;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 200ms ease, transform 180ms ease;
+  }
+  .setup-open:hover {
+    background-color: color-mix(in srgb, var(--color-blood-800) 24%, transparent);
+  }
+  .setup-open:active {
+    transform: scale(0.992);
+  }
+  .setup-open:focus-visible {
+    outline: 2px solid var(--color-gold-300);
+    outline-offset: -4px;
+    border-radius: 1.1rem;
+  }
+
+  .setup-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border-radius: 1.2rem;
+    filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--color-ink-950) 65%, transparent));
+    transition: filter 240ms ease;
+  }
+  .setup-icon > svg {
+    display: block;
+    overflow: visible;
+  }
+  .setup-icon[data-glow="gold"] {
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-gold-300) 46%, transparent));
+    animation: setup-glow-pulse 2.8s ease-in-out infinite;
+  }
+  .setup-card[data-over="true"] .setup-icon {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-blood-400) 60%, transparent));
+  }
+  @keyframes setup-glow-pulse {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-gold-300) 38%, transparent));
+    }
+    50% {
+      filter: drop-shadow(0 0 11px color-mix(in srgb, var(--color-gold-300) 74%, transparent));
+    }
+  }
+
+  .setup-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+  }
+  .setup-title {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-gold-300);
+    overflow-wrap: anywhere;
+  }
+  .setup-summary {
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-cream-100);
+    overflow-wrap: anywhere;
+  }
+  .setup-meta {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-cream-300);
+    overflow-wrap: anywhere;
+  }
+  .setup-chevron {
+    color: color-mix(in srgb, var(--color-gold-300) 72%, transparent);
+    transition: transform 180ms ease, color 180ms ease;
+  }
+  .setup-open:hover .setup-chevron {
+    color: var(--color-gold-200);
+    transform: translateX(3px);
+  }
+  .setup-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding: 0.7rem 1.1rem 1.05rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 12%, transparent);
+  }
+
+  /* ---------------------------------------------------------- setup icon art */
+  .si-plate {
+    fill: color-mix(in srgb, var(--color-ink-950) 74%, transparent);
+    stroke: color-mix(in srgb, var(--color-gold-300) 78%, transparent);
+  }
+  .si-tick {
+    stroke: var(--color-gold-300);
+  }
+  .si-tick-faint {
+    stroke: color-mix(in srgb, var(--color-gold-300) 46%, transparent);
+  }
+  .si-hand {
+    transform-box: fill-box;
+  }
+  .si-hand-hour {
+    stroke: var(--color-gold-200);
+  }
+  .si-hand-minute {
+    stroke: var(--color-blood-400);
+  }
+  .si-hand-minute-dot {
+    fill: var(--color-blood-300);
+  }
+  .si-pin {
+    fill: var(--color-blood-500);
+    stroke: var(--color-gold-300);
+    stroke-width: 1.6;
+  }
+  .si-pin-core {
+    fill: var(--color-gold-200);
+  }
+
+  .si-shadow {
+    fill: color-mix(in srgb, var(--color-ink-950) 66%, transparent);
+  }
+  .si-bar {
+    fill: var(--color-gold-300);
+  }
+  .si-grip {
+    stroke: var(--color-ink-900);
+  }
+  .si-plate-weight {
+    fill: var(--color-blood-500);
+    stroke: color-mix(in srgb, var(--color-gold-300) 58%, transparent);
+    stroke-width: 1.4;
+  }
+  .si-plate-outer {
+    fill: var(--color-gold-500);
+  }
+
+  .si-drop-empty {
+    fill: color-mix(in srgb, var(--color-ink-950) 72%, transparent);
+    stroke: color-mix(in srgb, var(--color-gold-300) 74%, transparent);
+  }
+  .si-drop-rim {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-gold-200) 90%, transparent);
+  }
+  .si-drop-shine {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-cream-100) 66%, transparent);
+  }
+  .si-drop-wave {
+    animation: si-drop-wave 3.2s linear infinite;
+  }
+  @keyframes si-drop-wave {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-24px);
+    }
+  }
+  .setup-open:hover .si-drop-wave {
+    animation-duration: 1.5s;
+  }
+  .setup-open:active .si-drop-wave {
+    animation-duration: 0.7s;
+  }
+
+  .si-screen {
+    fill: color-mix(in srgb, var(--color-blood-800) 42%, var(--color-ink-950));
+    stroke: color-mix(in srgb, var(--color-blood-400) 52%, transparent);
+  }
+  .si-speaker {
+    stroke: color-mix(in srgb, var(--color-gold-300) 58%, transparent);
+  }
+  .si-glass {
+    stroke: var(--color-gold-400);
+  }
+  .si-glass-line {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-gold-200) 62%, transparent);
+  }
+  .si-sand-top {
+    fill: var(--color-gold-300);
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    animation: si-drain-top 6s ease-in-out infinite;
+  }
+  .si-sand-bottom {
+    fill: var(--color-gold-200);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: si-pile-bottom 6s ease-in-out infinite;
+  }
+  .si-sand-stream {
+    stroke: var(--color-gold-200);
+    animation: si-stream 1.2s ease-in-out infinite;
+  }
+  @keyframes si-drain-top {
+    0%,
+    8% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    78% {
+      transform: scaleY(0.16);
+      opacity: 1;
+    }
+    92%,
+    100% {
+      transform: scaleY(0.08);
+      opacity: 0.35;
+    }
+  }
+  @keyframes si-pile-bottom {
+    0%,
+    10% {
+      transform: scaleY(0.16);
+    }
+    82% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes si-stream {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .setup-open:hover .si-sand-top,
+  .setup-open:hover .si-sand-bottom {
+    animation-duration: 1.7s;
+  }
+  .setup-open:hover .si-sand-stream {
+    animation-duration: 0.6s;
+  }
+  .setup-open:active .si-sand-top,
+  .setup-open:active .si-sand-bottom {
+    animation-duration: 0.9s;
+  }
+  .setup-open:active .si-sand-stream {
+    animation-duration: 0.35s;
+  }
+
+  /* ------------------------------------------------------- hydration + screen rings */
+  .liquid-ring,
+  .screen-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    max-width: 100%;
+  }
+  .liquid-ring > svg,
+  .screen-ring > svg {
+    display: block;
+  }
+  .liquid-ring-well {
+    fill: color-mix(in srgb, var(--color-ink-950) 86%, var(--color-ink-700));
+  }
+  .liquid-ring-rim {
+    stroke: color-mix(in srgb, var(--color-gold-300) 30%, transparent);
+  }
+  .liquid-level {
+    transition: transform 700ms cubic-bezier(0.22, 0.8, 0.26, 1);
+  }
+  .liquid-wave {
+    animation: liquid-wave 4.2s linear infinite;
+  }
+  .liquid-wave-back {
+    animation-duration: 6.2s;
+  }
+  .liquid-wave-front {
+    animation-duration: 4.2s;
+  }
+  @keyframes liquid-wave {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-24px);
+    }
+  }
+  .liquid-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.08rem;
+    padding: 1.8rem;
+    text-align: center;
+    pointer-events: none;
+  }
+  .liquid-ring-center::before {
+    content: "";
+    position: absolute;
+    inset: 18%;
+    border-radius: 999px;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-ink-950) 66%, transparent) 0%,
+      color-mix(in srgb, var(--color-ink-950) 32%, transparent) 58%,
+      transparent 78%
+    );
+    pointer-events: none;
+  }
+  .liquid-ring-count {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.95rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-gold-200);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 10px var(--color-ink-950);
+  }
+  .liquid-ring-target {
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-cream-200);
+  }
+  .liquid-ring-caption {
+    position: relative;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--color-cream-200);
+    text-shadow: 0 1px 6px var(--color-ink-950);
+  }
+  .liquid-ring-percent {
+    position: relative;
+    margin-top: 0.14rem;
+    font-size: 0.69rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-gold-200);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 6px var(--color-ink-950);
+  }
+  .screen-ring-total {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--color-gold-200);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-shadow: 0 2px 10px var(--color-ink-950);
+  }
+  .screen-ring[data-over="true"] .screen-ring-total {
+    color: var(--color-cream-100);
+  }
+  .screen-ring-caption {
+    position: relative;
+    font-size: 0.62rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-cream-200);
+    text-shadow: 0 1px 6px var(--color-ink-950);
+  }
+  .screen-ring-flag {
+    position: relative;
+    margin-top: 0.22rem;
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-blood-300);
+    background-color: var(--color-blood-600);
+    color: var(--color-cream-100);
+    font-size: 0.57rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .screen-ring-alarm {
+    animation: screen-ring-alarm 1.5s ease-in-out infinite;
+  }
+  @keyframes screen-ring-alarm {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-blood-400) 46%, transparent));
+    }
+    50% {
+      filter: drop-shadow(0 0 12px color-mix(in srgb, var(--color-blood-400) 88%, transparent));
+    }
+  }
+
+  /* ---------------------------------------------------------- 24-hour time chart */
+  .time-card {
+    container-type: inline-size;
+  }
+  .time-head,
+  .time-chart-inner {
+    --gutter: 3.1rem;
+    --actual-w: clamp(4.5rem, 24cqw, 9rem);
+    --lane-gap: 0.5rem;
+  }
+  .time-head {
+    display: grid;
+    grid-template-columns: var(--gutter) minmax(0, 1fr) var(--actual-w);
+    gap: var(--lane-gap);
+    margin-top: 1rem;
+    padding-right: var(--head-pad, 0px);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-cream-300);
+    line-height: 1.2;
+  }
+  .time-head > span {
+    padding-bottom: 0.4rem;
+  }
+  .time-head > span:nth-child(2),
+  .time-head > span:nth-child(3) {
+    padding-left: 0.15rem;
+    color: var(--color-gold-200);
+  }
+  .time-scroll {
+    max-height: 34rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 14%, transparent);
+    border-radius: 1rem;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-blood-800) 14%, transparent), transparent 22%),
+      color-mix(in srgb, var(--color-ink-950) 46%, transparent);
+    scrollbar-gutter: stable;
+  }
+  .time-chart-inner {
+    position: relative;
+    padding: 0.7rem 0 1rem;
+  }
+  .time-gutter {
+    position: absolute;
+    top: 0.7rem;
+    bottom: 1rem;
+    left: 0;
+    width: var(--gutter);
+    pointer-events: none;
+  }
+  .time-hour-label {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    padding-right: 0.35rem;
+    text-align: right;
+    font-size: 0.64rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-cream-300);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+  .time-body {
+    position: relative;
+    margin-left: calc(var(--gutter) + var(--lane-gap));
+    margin-right: calc(var(--actual-w) + var(--lane-gap));
+  }
+  .time-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .time-hour-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 11%, transparent);
+  }
+  .time-lines::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 18%, transparent);
+  }
+  .time-lane {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  .time-lane-planned {
+    left: 0;
+    right: 0;
+  }
+  .time-lane-actual {
+    left: calc(100% + var(--lane-gap));
+    right: auto;
+    width: var(--actual-w);
+  }
+  .time-empty {
+    position: absolute;
+    top: 50%;
+    left: 0.65rem;
+    right: 0.65rem;
+    transform: translateY(-50%);
+    padding: 0.85rem 0.9rem;
+    border: 1px dashed color-mix(in srgb, var(--color-gold-300) 22%, transparent);
+    border-radius: 0.85rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 55%, transparent);
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--color-cream-200);
+  }
+  .time-empty strong {
+    color: var(--color-gold-200);
+    font-weight: 600;
+  }
+
+  .time-block {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.3rem 0.45rem 0.6rem 0.55rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--cat) 48%, transparent);
+    border-left: 4px solid var(--cat);
+    border-radius: 0.55rem;
+    background-color: color-mix(in srgb, var(--cat) 15%, var(--color-ink-900));
+    color: var(--color-cream-100);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+  }
+  .time-block:hover {
+    background-color: color-mix(in srgb, var(--cat) 21%, var(--color-ink-900));
+  }
+  .time-block:focus-visible {
+    outline: 2px solid var(--color-gold-200);
+    outline-offset: 2px;
+    z-index: 3;
+  }
+  .time-block[data-completed="true"] {
+    border-color: color-mix(in srgb, var(--cat) 26%, transparent);
+    border-left-color: color-mix(in srgb, var(--cat) 65%, transparent);
+    background-color: color-mix(in srgb, var(--cat) 7%, color-mix(in srgb, var(--color-ink-950) 62%, var(--color-ink-900)));
+  }
+  .time-block[data-completed="true"] .time-block-title {
+    color: var(--color-cream-300);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--color-cream-300) 55%, transparent);
+  }
+  .time-block[data-overlap="true"] {
+    border-color: var(--color-ember-400);
+    border-left-color: var(--cat);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ember-400) 62%, transparent);
+  }
+  .time-block[data-dragging="true"] {
+    z-index: 6;
+    cursor: grabbing;
+    opacity: 0.97;
+    border-color: var(--color-gold-300);
+    box-shadow:
+      0 16px 30px -12px color-mix(in srgb, var(--color-ink-950) 95%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  }
+  .time-block-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.06rem;
+    min-width: 0;
+    flex: 1;
+    pointer-events: none;
+  }
+  .time-block-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-cream-100);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .time-block-time {
+    font-size: 0.65rem;
+    line-height: 1.3;
+    color: color-mix(in srgb, var(--color-cream-200) 84%, transparent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .time-block-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 62%, transparent);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-ink-950) 62%, transparent);
+    color: transparent;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .time-block-check:hover {
+    border-color: var(--color-gold-200);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold-300) 16%, transparent);
+  }
+  .time-block-check[aria-pressed="true"] {
+    border-color: var(--color-gold-300);
+    background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-500));
+    color: var(--color-ink-950);
+    box-shadow: 0 3px 10px -4px color-mix(in srgb, var(--color-gold-300) 75%, transparent);
+  }
+  .time-block-check:focus-visible {
+    outline: 2px solid var(--color-gold-200);
+    outline-offset: 2px;
+  }
+  .time-block-resize {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    height: 0.55rem;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-ink-950) 42%, transparent));
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .time-block-resize::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-cream-100) 36%, transparent);
+    transform: translateX(-50%);
+    transition: background-color 140ms ease;
+  }
+  .time-block:hover .time-block-resize::after {
+    background-color: color-mix(in srgb, var(--color-gold-200) 72%, transparent);
+  }
+
+  .time-actual {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding: 0.22rem 0.4rem;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--cat) 72%, transparent);
+    border-radius: 0.5rem;
+    background-color: color-mix(in srgb, var(--cat) 10%, transparent);
+    min-width: 0;
+  }
+  .time-actual-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-cream-100);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .time-actual-time {
+    font-size: 0.61rem;
+    line-height: 1.3;
+    color: var(--color-cream-300);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .time-actual-drift {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 0.08rem 0.34rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .time-actual-drift[data-late="false"] {
+    color: var(--color-gold-200);
+    background-color: color-mix(in srgb, var(--color-gold-300) 14%, transparent);
+    border-color: color-mix(in srgb, var(--color-gold-300) 30%, transparent);
+  }
+  .time-actual-drift[data-late="true"] {
+    color: var(--color-ember-300);
+    background-color: color-mix(in srgb, var(--color-ember-400) 16%, transparent);
+    border-color: color-mix(in srgb, var(--color-ember-400) 34%, transparent);
+  }
+
+  .time-now {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 2px solid var(--color-gold-300);
+    z-index: 4;
+    pointer-events: none;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-gold-300) 66%, transparent);
+  }
+  .time-now::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--color-gold-300);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-gold-300) 84%, transparent);
+  }
+  .time-now-label {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.25rem;
+    padding: 0.16rem 0.42rem;
+    border-radius: 999px;
+    background-color: var(--color-gold-300);
+    color: var(--color-ink-950);
+    font-size: 0.59rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--color-ink-950) 90%, transparent);
+  }
+
+  /* ------------------------------------------------------ shared board pieces */
+  .board-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--color-ember-400) 48%, transparent);
+    border-radius: 0.95rem;
+    background-color: color-mix(in srgb, var(--color-ember-400) 9%, color-mix(in srgb, var(--color-ink-950) 55%, transparent));
+    color: var(--color-ember-300);
+  }
+  .board-swatch {
+    display: inline-block;
+    flex: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 0.2rem;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink-950) 28%, transparent);
+  }
+  .board-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--color-cream-100);
+    cursor: pointer;
+  }
+  .board-check input {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    accent-color: var(--color-gold-300);
+    cursor: pointer;
+  }
+  .board-check input:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+  .board-tick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-top: 0.05rem;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-ink-950) 58%, transparent);
+    color: transparent;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  }
+  .board-tick:hover:not(:disabled) {
+    border-color: var(--color-gold-300);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold-300) 16%, transparent);
+  }
+  .board-tick[aria-pressed="true"] {
+    border-color: var(--color-gold-300);
+    background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-500));
+    color: var(--color-ink-950);
+    box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--color-gold-300) 72%, transparent);
+  }
+  .board-tick:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .board-tick-lg {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+  .board-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 13%, transparent);
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 38%, transparent);
+  }
+  .board-subpanel {
+    padding: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 14%, transparent);
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 36%, transparent);
+  }
+  .board-empty {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem;
+    border: 1px dashed color-mix(in srgb, var(--color-gold-300) 26%, transparent);
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 30%, transparent);
+  }
+
+  /* ----------------------------------------------------------- schedule panel */
+  .schedule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.65rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 11%, transparent);
+    border-radius: 0.9rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 26%, transparent);
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .schedule-item:hover {
+    border-color: color-mix(in srgb, var(--color-gold-300) 22%, transparent);
+    background-color: color-mix(in srgb, var(--color-blood-800) 20%, transparent);
+  }
+  .schedule-item[data-editing="true"] {
+    border-color: color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+    background-color: color-mix(in srgb, var(--color-blood-800) 24%, transparent);
+  }
+  .schedule-item-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-cream-100);
+  }
+  .schedule-item-meta {
+    margin-top: 0.15rem;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--color-cream-300);
+    overflow-wrap: anywhere;
+  }
+  .schedule-item[data-completed="true"] .schedule-item-title {
+    color: var(--color-cream-300);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--color-cream-300) 55%, transparent);
+  }
+  .schedule-delete:hover:not(:disabled) {
+    color: var(--color-ember-300);
+    border-color: color-mix(in srgb, var(--color-ember-400) 38%, transparent);
+    background-color: color-mix(in srgb, var(--color-ember-400) 10%, transparent);
+  }
+
+  /* ------------------------------------------------------------ workout panel */
+  .workout-hero {
+    padding: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 16%, transparent);
+    border-radius: 1rem;
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-blood-800) 28%, transparent),
+      color-mix(in srgb, var(--color-ink-950) 38%, transparent)
+    );
+  }
+  .workout-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .workout-week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.28rem;
+    min-width: 0;
+    padding: 0.45rem 0.2rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 10%, transparent);
+    border-radius: 0.75rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 32%, transparent);
+  }
+  .workout-week-day[data-selected="true"] {
+    border-color: color-mix(in srgb, var(--color-gold-300) 48%, transparent);
+    background-color: color-mix(in srgb, var(--color-blood-700) 28%, var(--color-ink-900));
+  }
+  .workout-week-day[data-today="true"] {
+    border-color: var(--color-gold-300);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-gold-300) 24%, transparent),
+      0 8px 18px -12px color-mix(in srgb, var(--color-gold-400) 65%, transparent);
+  }
+  .workout-week-letter {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-cream-300);
+  }
+  .workout-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+  }
+  .workout-dot[data-state="done"] {
+    border-color: var(--color-gold-300);
+    background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-500));
+    color: var(--color-ink-950);
+    box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--color-gold-300) 74%, transparent);
+  }
+  .workout-dot[data-state="rest"] {
+    border-color: color-mix(in srgb, var(--color-gold-300) 48%, transparent);
+    background-color: color-mix(in srgb, var(--color-blood-800) 46%, var(--color-ink-950));
+    color: var(--color-gold-200);
+  }
+  .workout-dot[data-state="open"] {
+    border-color: color-mix(in srgb, var(--color-gold-300) 56%, transparent);
+    background-color: color-mix(in srgb, var(--color-ink-950) 48%, transparent);
+    color: transparent;
+  }
+  .workout-dot[data-state="empty"] {
+    border-color: var(--color-ink-500);
+    background-color: color-mix(in srgb, var(--color-ink-950) 32%, transparent);
+    color: transparent;
+  }
+  .workout-week-num {
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-cream-200);
+    font-variant-numeric: tabular-nums;
+  }
+  .workout-legend-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+  }
+  .workout-legend-dot[data-state="done"] {
+    border-color: var(--color-gold-300);
+    background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-500));
+  }
+  .workout-legend-dot[data-state="rest"] {
+    border-color: color-mix(in srgb, var(--color-gold-300) 52%, transparent);
+    background-color: var(--color-blood-800);
+  }
+  .workout-legend-dot[data-state="empty"] {
+    border-color: color-mix(in srgb, var(--color-gold-300) 16%, transparent);
+    background-color: var(--color-ink-500);
+  }
+  .workout-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 12%, transparent);
+    border-radius: 0.95rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 28%, transparent);
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .workout-item:hover {
+    border-color: color-mix(in srgb, var(--color-gold-300) 22%, transparent);
+  }
+  .workout-item-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-cream-100);
+    overflow-wrap: anywhere;
+  }
+  .workout-item-meta {
+    margin-top: 0.12rem;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--color-cream-300);
+  }
+  .workout-item[data-completed="true"] .workout-item-title {
+    color: var(--color-cream-300);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--color-cream-300) 55%, transparent);
+  }
+
+  /* -------------------------------------------------- hydration + screen panels */
+  .hydration-hero,
+  .screen-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 14%, transparent);
+    border-radius: 1rem;
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-blood-800) 24%, transparent),
+      color-mix(in srgb, var(--color-ink-950) 36%, transparent)
+    );
+    text-align: center;
+  }
+  .hydration-hero > div,
+  .screen-hero > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+  .screen-hero[data-over="true"] {
+    border-color: color-mix(in srgb, var(--color-blood-400) 52%, transparent);
+  }
+  @media (min-width: 640px) {
+    .hydration-hero,
+    .screen-hero {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.4rem;
+      padding: 1.1rem;
+      text-align: left;
+    }
+    .hydration-hero > div,
+    .screen-hero > div {
+      align-items: flex-start;
+      width: auto;
+    }
+  }
+  .hydration-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .hydration-dots {
+      justify-content: flex-start;
+    }
+  }
+  .hydration-dot {
+    flex: none;
+    width: 0.68rem;
+    height: 0.68rem;
+    border: 1px solid color-mix(in srgb, var(--color-cream-300) 16%, transparent);
+    border-radius: 999px;
+    background-color: var(--color-ink-500);
+    transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+  }
+  .hydration-dot[data-filled="true"] {
+    border-color: var(--color-gold-200);
+    background: linear-gradient(180deg, var(--color-gold-200), var(--color-gold-500));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-gold-300) 58%, transparent);
+  }
+  .focus-clock {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--color-gold-300);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--color-ink-500);
+    overflow: hidden;
+  }
+  .timer-track > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-blood-500), var(--color-gold-300));
+    transform-origin: left center;
+    transition: transform 300ms linear;
+  }
+  .focus-preset {
+    padding: 0.42rem 0.8rem;
+    font-size: 0.78rem;
+  }
+
+  /* ----------------------------------------------------------- history charts */
+  .history-chart {
+    min-width: 0;
+    margin: 0;
+    padding: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 12%, transparent);
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--color-ink-950) 30%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1280,11 +2501,34 @@
   .month-tile,
   .task-check,
   .cal-cell,
-  .heat-cell {
+  .heat-cell,
+  .chip-btn,
+  .setup-card,
+  .setup-open,
+  .setup-icon,
+  .setup-chevron,
+  .board-tick,
+  .time-block,
+  .time-block-check,
+  .schedule-item,
+  .workout-item,
+  .hydration-dot,
+  .liquid-level,
+  .timer-track > span {
     transition: none !important;
   }
   .card-interactive:hover,
-  .month-tile:hover {
+  .month-tile:hover,
+  .setup-open:hover .setup-chevron {
     transform: none;
+  }
+  .liquid-wave,
+  .si-drop-wave,
+  .si-sand-top,
+  .si-sand-bottom,
+  .si-sand-stream,
+  .screen-ring-alarm,
+  .setup-icon[data-glow="gold"] {
+    animation: none !important;
   }
 }

@@ -9,6 +9,7 @@ import { statsRouter } from './routes/stats.js';
 import { notesRouter } from './routes/notes.js';
 import { aiRouter } from './routes/ai.js';
 import { settingsRouter } from './routes/settings.js';
+import { boardRouter } from './routes/board.js';
 
 export interface CreateAppOptions {
   staticDir?: string;
@@ -29,6 +30,7 @@ export function createApp(db: DatabaseSync, options: CreateAppOptions = {}): Exp
   app.use('/api/notes', notesRouter(db));
   app.use('/api/ai', aiRouter(db));
   app.use('/api/settings', settingsRouter(db));
+  app.use('/api/board', boardRouter(db));
 
   // Unknown API routes return JSON, never the SPA shell.
   app.use('/api', (_req, res) => {

@@ -201,10 +201,64 @@ function stripCodeFences(text: string): string {
 // Daily note
 // ---------------------------------------------------------------------------
 
+export interface NoteBoardBlock {
+  title: string;
+  category: string;
+  startMin: number;
+  endMin: number;
+  completed: boolean;
+  actualStartMin: number | null;
+  actualEndMin: number | null;
+}
+
+export interface NoteBoardWorkoutItem {
+  exercise: string;
+  sets: number;
+  reps: number | null;
+  durationMin: number | null;
+  timeOfDay: string;
+  completed: boolean;
+}
+
+export interface NoteBoard {
+  schedule: { blocks: NoteBoardBlock[]; done: number; total: number };
+  workout: {
+    items: NoteBoardWorkoutItem[];
+    isRest: boolean;
+    restLabel: string | null;
+    done: number;
+    total: number;
+    streak: number;
+  };
+  hydration: {
+    glasses: number;
+    target: number;
+    glassSizeMl: number;
+    totalMl: number;
+    targetMl: number;
+    met: boolean;
+  };
+  screen: {
+    totalMinutes: number;
+    limitMinutes: number;
+    byCategory: { study: number; social: number; entertainment: number };
+    met: boolean;
+    overLimit: boolean;
+  };
+  progress: {
+    schedulePercent: number;
+    workoutPercent: number;
+    hydrationPercent: number;
+    screenPercent: number;
+    overall: number;
+  };
+}
+
 export interface DailyNoteInput {
   date: string;
   pending: NoteTask[];
   completed: NoteTask[];
+  board?: NoteBoard;
 }
 
 export interface GeneratedNote {
@@ -242,6 +296,87 @@ function templateTaskLine(task: NoteTask, date: string): string {
   return parts.join(', ');
 }
 
+function clockLabel(minutes: number): string {
+  if (minutes >= 1440) return '24:00';
+  const m = Math.max(0, Math.round(minutes));
+  return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+}
+
+function durationLabel(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+function workoutMeasure(item: NoteBoardWorkoutItem): string {
+  if (item.reps !== null) return `${item.sets} × ${item.reps} reps`;
+  return `${item.sets} × ${durationLabel(item.durationMin ?? 0)}`;
+}
+
+/** Bullet lines describing the Daily Goal Board for the template note. */
+function buildBoardTemplateLines(board: NoteBoard | undefined): string[] {
+  const lines: string[] = ['## Daily Goal Board'];
+  if (!board) {
+    lines.push('_No board data was recorded for this day._', '');
+    return lines;
+  }
+  const { schedule, workout, hydration, screen, progress } = board;
+
+  if (schedule.total === 0) {
+    lines.push('- **Schedule:** no time blocks planned (0%).');
+  } else {
+    lines.push(`- **Schedule:** ${schedule.done} of ${schedule.total} time blocks done (${progress.schedulePercent}%).`);
+    for (const b of schedule.blocks) {
+      const status = b.completed ? 'done' : 'not done';
+      const actual =
+        b.actualStartMin !== null && b.actualEndMin !== null
+          ? `; actual ${clockLabel(b.actualStartMin)}–${clockLabel(b.actualEndMin)}`
+          : '';
+      lines.push(`  - ${clockLabel(b.startMin)}–${clockLabel(b.endMin)} ${b.title} (${b.category}) — ${status}${actual}`);
+    }
+  }
+
+  if (workout.isRest) {
+    const reason = workout.restLabel ? ` (${workout.restLabel})` : '';
+    lines.push(`- **Workout:** Rest day${reason} — ${workout.streak}-day streak.`);
+  } else if (workout.total === 0) {
+    lines.push(`- **Workout:** no exercises planned — ${workout.streak}-day streak.`);
+  } else {
+    lines.push(`- **Workout:** ${workout.done} of ${workout.total} exercises done (${progress.workoutPercent}%) — ${workout.streak}-day streak.`);
+    for (const item of workout.items) {
+      lines.push(`  - ${item.exercise} — ${workoutMeasure(item)} at ${item.timeOfDay} — ${item.completed ? 'done' : 'not done'}`);
+    }
+  }
+
+  lines.push(
+    `- **Hydration:** ${hydration.glasses} of ${hydration.target} glasses (${hydration.totalMl} of ${hydration.targetMl} ml) — ${hydration.met ? 'goal met' : 'goal not met'}.`,
+  );
+
+  const screenParts = (['study', 'social', 'entertainment'] as const)
+    .map((c) => `${c} ${screen.byCategory[c]} min`)
+    .join(', ');
+  if (screen.totalMinutes === 0) {
+    lines.push(`- **Screen time:** no screen time logged (limit ${screen.limitMinutes} min; ${screenParts}).`);
+  } else {
+    const verdict = screen.overLimit
+      ? `over the limit by ${screen.totalMinutes - screen.limitMinutes} min`
+      : 'within the limit';
+    lines.push(`- **Screen time:** ${screen.totalMinutes} of ${screen.limitMinutes} min (${verdict}; ${screenParts}).`);
+  }
+
+  lines.push(
+    `- **Overall day completion:** ${progress.overall}% (schedule ${progress.schedulePercent}%, workout ${progress.workoutPercent}%, hydration ${progress.hydrationPercent}%, screen time ${progress.screenPercent}%).`,
+  );
+  lines.push('');
+  return lines;
+}
+
+function boardPromptData(board: NoteBoard | undefined): string {
+  if (!board) return '(no board data recorded for this date)';
+  return buildBoardTemplateLines(board).slice(1).join('\n').trim();
+}
+
 export function buildTemplateNote(input: DailyNoteInput): string {
   const { date } = input;
   const ordered = orderTasksForDay(input.pending, date);
@@ -274,6 +409,8 @@ export function buildTemplateNote(input: DailyNoteInput): string {
     }
   }
   lines.push('');
+
+  lines.push(...buildBoardTemplateLines(input.board));
 
   lines.push('## Suggested order');
   if (ordered.length === 0) {
@@ -311,7 +448,7 @@ function buildNotePrompt(input: DailyNoteInput): OllamaMessage[] {
   const system = [
     'You are the note-keeper for Obsession, a goal-planning app with a dramatic vermilion-and-gold aesthetic.',
     'Write a concise, focused daily note in Markdown for the date provided.',
-    'Ground every task mention strictly in the task data given: never invent tasks, goals, dates or numbers.',
+    'Ground every task and board detail strictly in the data given: never invent tasks, goals, exercises, blocks, dates or numbers.',
     'Output Markdown only — no code fences, no commentary before or after the note.',
   ].join(' ');
 
@@ -324,11 +461,15 @@ function buildNotePrompt(input: DailyNoteInput): OllamaMessage[] {
     'Tasks completed on this date:',
     completedBlock,
     '',
+    'Daily Goal Board data for this date (schedule blocks, workout, hydration, screen time, overall completion):',
+    boardPromptData(input.board),
+    '',
     'Write the note with exactly these sections, in this order:',
     `# Daily Vision — ${prettyDate(input.date)}`,
     '## Top 3 priorities — choose the three most important pending tasks from the list (or fewer if fewer exist; if none, say so briefly).',
     '## Pending tasks — every pending task as a Markdown checkbox item "- [ ] ..." with priority, due status and goal when known.',
     '## Completed — every task completed on this date as "- [x] ..." (if none, one short sentence).',
+    '## Daily Goal Board — one bullet for each pillar (Schedule, Workout, Hydration, Screen time) using the exact numbers above, plus overall day completion; if a pillar has nothing recorded, say so briefly. Do not invent data.',
     '## Suggested order — a numbered practical order for working through the pending tasks, best first, each with a short reason such as overdue, due today or high priority.',
     '## Motivation — one short, original, encouraging line (at most 20 words).',
   ].join('\n');
@@ -345,6 +486,7 @@ function isValidNoteMarkdown(content: string): boolean {
     /^##\s+Top 3 priorities\s*$/im.test(content) &&
     /^##\s+Pending tasks\s*$/im.test(content) &&
     /^##\s+Completed\b/im.test(content) &&
+    /^##\s+Daily Goal Board\b/im.test(content) &&
     /^##\s+Suggested order\s*$/im.test(content) &&
     /^##\s+Motivation\b/im.test(content)
   );

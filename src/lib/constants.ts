@@ -20,7 +20,7 @@ import {
   Wine,
   type LucideIcon,
 } from 'lucide-react';
-import type { Category, GoalArtId, Priority, Repeat } from '../types';
+import type { BlockCategory, Category, GoalArtId, Priority, Repeat, ScreenCategory } from '../types';
 
 export interface ArtPreset {
   id: GoalArtId;
@@ -129,4 +129,83 @@ export const QUOTES = [
   'Discipline is the quiet fire that turns intention into legacy.',
   'Small steps, taken daily, carve mountains.',
   'Do the next right thing, and let momentum do the rest.',
+];
+
+// ---------------------------------------------------------------------------
+// Daily Goal Board
+// ---------------------------------------------------------------------------
+
+export interface BlockCategoryMeta {
+  id: BlockCategory;
+  label: string;
+  /** Resolves to a theme token so the chart and legend never drift apart. */
+  color: string;
+  hint: string;
+}
+
+export const BLOCK_CATEGORIES: BlockCategoryMeta[] = [
+  { id: 'focus', label: 'Focus', color: 'var(--color-gold-300)', hint: 'Deep, undistracted work' },
+  { id: 'study', label: 'Study', color: 'var(--color-gold-500)', hint: 'Reading, courses, revision' },
+  { id: 'workout', label: 'Workout', color: 'var(--color-blood-400)', hint: 'Training and movement' },
+  { id: 'personal', label: 'Personal', color: 'var(--color-ember-400)', hint: 'Chores, errands, self-care' },
+  { id: 'screen', label: 'Screen', color: 'var(--color-blood-600)', hint: 'Planned screen time' },
+  { id: 'other', label: 'Other', color: 'var(--color-cream-300)', hint: 'Anything else' },
+];
+
+export const BLOCK_CATEGORY_MAP = Object.fromEntries(
+  BLOCK_CATEGORIES.map((c) => [c.id, c]),
+) as Record<BlockCategory, BlockCategoryMeta>;
+
+export interface ScreenCategoryMeta {
+  id: ScreenCategory;
+  label: string;
+  color: string;
+  hint: string;
+}
+
+export const SCREEN_CATEGORIES: ScreenCategoryMeta[] = [
+  { id: 'study', label: 'Study', color: 'var(--color-gold-300)', hint: 'Learning and coursework on a screen' },
+  { id: 'social', label: 'Social', color: 'var(--color-ember-400)', hint: 'Chats, feeds and messages' },
+  { id: 'entertainment', label: 'Entertainment', color: 'var(--color-blood-400)', hint: 'Video, games and browsing for fun' },
+];
+
+export const SCREEN_CATEGORY_MAP = Object.fromEntries(
+  SCREEN_CATEGORIES.map((c) => [c.id, c]),
+) as Record<ScreenCategory, ScreenCategoryMeta>;
+
+export interface WorkoutPreset {
+  exercise: string;
+  sets: number;
+  reps: number | null;
+  durationMin: number | null;
+}
+
+/** One-tap starting points for the workout form; every value stays editable. */
+export const WORKOUT_PRESETS: WorkoutPreset[] = [
+  { exercise: 'Push-ups', sets: 3, reps: 12, durationMin: null },
+  { exercise: 'Squats', sets: 3, reps: 15, durationMin: null },
+  { exercise: 'Plank', sets: 3, reps: null, durationMin: 1 },
+  { exercise: 'Running', sets: 1, reps: null, durationMin: 20 },
+  { exercise: 'Stretching', sets: 2, reps: null, durationMin: 5 },
+  { exercise: 'Cycling', sets: 1, reps: null, durationMin: 30 },
+];
+
+export const BOARD_GLASS_PRESETS_ML = [200, 250, 300, 500, 750];
+export const FOCUS_PRESETS_MIN = [15, 25, 45, 60];
+
+export interface WeekdayMeta {
+  /** ISO weekday: 1 = Monday … 7 = Sunday. */
+  id: number;
+  short: string;
+  label: string;
+}
+
+export const WEEKDAYS: WeekdayMeta[] = [
+  { id: 1, short: 'Mon', label: 'Monday' },
+  { id: 2, short: 'Tue', label: 'Tuesday' },
+  { id: 3, short: 'Wed', label: 'Wednesday' },
+  { id: 4, short: 'Thu', label: 'Thursday' },
+  { id: 5, short: 'Fri', label: 'Friday' },
+  { id: 6, short: 'Sat', label: 'Saturday' },
+  { id: 7, short: 'Sun', label: 'Sunday' },
 ];

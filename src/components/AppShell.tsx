@@ -9,6 +9,7 @@ import {
   Menu,
   NotebookPen,
   Settings as SettingsIcon,
+  Target,
   Trophy,
   X,
   type LucideIcon,
@@ -27,6 +28,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/daily', label: 'Daily goal board', icon: Target },
   { to: '/annual', label: 'Annual board', icon: Trophy },
   { to: '/monthly', label: 'Monthly board', icon: CalendarRange },
   { to: '/tasks', label: 'Tasks', icon: ListChecks },

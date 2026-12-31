@@ -2,6 +2,9 @@ import type {
   AiStatus,
   ApplyPlanInput,
   ApplyPlanResult,
+  BoardDay,
+  BoardHistory,
+  BoardSettings,
   DailyNote,
   GeneratedNote,
   GeneratedPlan,
@@ -9,12 +12,18 @@ import type {
   GoalWithProgress,
   NoteSummary,
   SampleDataResult,
+  ScreenLog,
+  ScreenLogInput,
   Settings,
   SettingsResponse,
   Stats,
   Task,
   TaskInput,
+  TimeBlock,
+  TimeBlockInput,
   ToggleResult,
+  WorkoutItem,
+  WorkoutItemInput,
 } from '../types';
 
 export class ApiError extends Error {
@@ -113,6 +122,33 @@ export const api = {
   goalPlan: (goalId: number) => request<GeneratedPlan>('/api/ai/goal-plan', { method: 'POST', body: { goalId } }),
   applyGoalPlan: (input: ApplyPlanInput) =>
     request<ApplyPlanResult>('/api/ai/goal-plan/apply', { method: 'POST', body: input }),
+
+  // Daily Goal Board
+  getBoardSettings: (signal?: AbortSignal) => request<BoardSettings>('/api/board/settings', { signal }),
+  updateBoardSettings: (patch: Partial<BoardSettings>) =>
+    request<BoardSettings>('/api/board/settings', { method: 'PUT', body: patch }),
+  getBoardDay: (date: string, signal?: AbortSignal) =>
+    request<BoardDay>(`/api/board/day/${date}`, { signal }),
+  getBoardHistory: (date: string, signal?: AbortSignal) =>
+    request<BoardHistory>(`/api/board/history?date=${date}`, { signal }),
+  createBlock: (input: TimeBlockInput) => request<TimeBlock>('/api/board/blocks', { method: 'POST', body: input }),
+  updateBlock: (id: number, patch: Partial<Omit<TimeBlockInput, 'date'>>) =>
+    request<TimeBlock>(`/api/board/blocks/${id}`, { method: 'PUT', body: patch }),
+  deleteBlock: (id: number) => request<void>(`/api/board/blocks/${id}`, { method: 'DELETE' }),
+  createWorkoutItem: (input: WorkoutItemInput) =>
+    request<WorkoutItem>('/api/board/workout', { method: 'POST', body: input }),
+  updateWorkoutItem: (id: number, patch: Partial<Omit<WorkoutItemInput, 'date'>>) =>
+    request<WorkoutItem>(`/api/board/workout/${id}`, { method: 'PUT', body: patch }),
+  deleteWorkoutItem: (id: number) => request<void>(`/api/board/workout/${id}`, { method: 'DELETE' }),
+  setRestDay: (date: string, isRest: boolean) =>
+    request<{ date: string; isRest: boolean; explicitRest: boolean; weekdayRest: boolean }>(
+      `/api/board/workout/rest/${date}`,
+      { method: 'PUT', body: { isRest } },
+    ),
+  addGlass: (date: string, delta: 1 | -1) =>
+    request<{ date: string; glasses: number }>(`/api/board/hydration/${date}`, { method: 'POST', body: { delta } }),
+  logScreen: (input: ScreenLogInput) => request<ScreenLog>('/api/board/screen', { method: 'POST', body: input }),
+  deleteScreenLog: (id: number) => request<void>(`/api/board/screen/${id}`, { method: 'DELETE' }),
 
   // Settings
   getSettings: (signal?: AbortSignal) => request<SettingsResponse>('/api/settings', { signal }),

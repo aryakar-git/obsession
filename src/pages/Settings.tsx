@@ -14,6 +14,7 @@ import {
   Server,
   ShieldCheck,
   Sparkles,
+  Target,
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
@@ -238,7 +239,7 @@ export function Settings() {
   const handleReset = async () => {
     if (resetBusy || sampleBusy) return;
     const ok = await confirm({
-      title: 'Erase all goals, tasks and notes?',
+      title: 'Erase all goals, tasks, notes and board data?',
       message: (
         <>
           This permanently deletes{' '}
@@ -248,9 +249,9 @@ export function Settings() {
           ,{' '}
           <strong className="font-semibold text-cream-100">
             {counts.totalTasks} {counts.totalTasks === 1 ? 'task' : 'tasks'}
-          </strong>{' '}
-          and every saved daily note from your local database. Your profile and year setting stay. This cannot be
-          undone.
+          </strong>
+          , every saved daily note and every Daily Goal Board entry (time blocks, exercises, rest days, glasses and screen
+          time logs) from your local database. Your profile, year setting and board targets stay. This cannot be undone.
         </>
       ),
       confirmLabel: 'Erase everything',
@@ -261,7 +262,7 @@ export function Settings() {
     try {
       await api.resetData();
       await refresh();
-      toast('All goals, tasks and notes were erased.', 'success');
+      toast('All goals, tasks, notes and board entries were erased.', 'success');
     } catch (err) {
       toast(errorMessage(err), 'error');
     } finally {
@@ -282,9 +283,14 @@ export function Settings() {
       body: 'The daily line, monthly bars, streak and heatmap count each task on the date it was ticked off — not the date it was due.',
     },
     {
+      icon: Target,
+      title: 'Daily Goal Board pillars',
+      body: 'Each pillar is scored from what you logged on that date: every planned block done, every exercise done (or a rest day), glasses reaching your target, and screen time logged without going over the limit. The overall ring is the rounded average of the four.',
+    },
+    {
       icon: ShieldCheck,
       title: 'Nothing leaves your machine',
-      body: 'Goals, tasks and notes live in a local SQLite file. If AI is on, prompts go only to the Ollama address in your .env.',
+      body: 'Goals, tasks, notes and board data live in a local SQLite file. If AI is on, prompts go only to the Ollama address in your .env.',
     },
   ];
 
@@ -638,8 +644,8 @@ export function Settings() {
                     Erase everything
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-cream-200">
-                    Deletes every goal, milestone, task and saved daily note. Your name and working year stay. This
-                    cannot be undone.
+                    Deletes every goal, milestone, task, saved daily note and Daily Goal Board entry. Your name, working
+                    year and board targets stay. This cannot be undone.
                   </p>
                 </div>
                 <button

@@ -241,7 +241,7 @@ export function DailyNotes() {
       <PageHeader
         eyebrow="Daily notes"
         title={formatLongDate(date)}
-        subtitle="A short briefing drawn from your task list: the top three priorities, what is still pending, what you finished, a suggested order for the day, and a line to keep you going."
+        subtitle="A short briefing drawn from your task list and Daily Goal Board: the top three priorities, what is still pending, what you finished, today’s board numbers, a suggested order for the day, and a line to keep you going."
         actions={
           <>
             <div className="flex items-center gap-1 rounded-2xl border border-gold-300/20 bg-ink-950/45 p-1.5">

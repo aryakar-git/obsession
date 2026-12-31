@@ -9,7 +9,8 @@ import {
   type Task,
 } from '../db.js';
 import { datePart, isValidDateStr, nowLocalIso, todayStr } from '../dates.js';
-import { generateDailyNote, type NoteTask } from '../ai.js';
+import { getBoardDay } from '../board.js';
+import { generateDailyNote, type NoteBoard, type NoteTask } from '../ai.js';
 import { buildNotePdf } from '../pdf.js';
 import { badRequest, notFound } from '../validation.js';
 
@@ -56,6 +57,68 @@ function buildNoteSnapshot(db: DatabaseSync, date: string): { pending: NoteTask[
   return { pending, completed };
 }
 
+/** Compact snapshot of the Daily Goal Board for the AI daily note. */
+function buildBoardNote(db: DatabaseSync, date: string): NoteBoard {
+  const day = getBoardDay(db, date);
+  let restLabel: string | null = null;
+  if (day.workout.explicitRest && day.workout.weekdayRest) restLabel = 'explicit rest day and weekly rest day';
+  else if (day.workout.explicitRest) restLabel = 'explicit rest day';
+  else if (day.workout.weekdayRest) restLabel = 'weekly rest day';
+
+  return {
+    schedule: {
+      blocks: day.blocks.map((b) => ({
+        title: b.title,
+        category: b.category,
+        startMin: b.startMin,
+        endMin: b.endMin,
+        completed: b.completed,
+        actualStartMin: b.actualStartMin,
+        actualEndMin: b.actualEndMin,
+      })),
+      done: day.progress.schedule.done,
+      total: day.progress.schedule.total,
+    },
+    workout: {
+      items: day.workout.items.map((i) => ({
+        exercise: i.exercise,
+        sets: i.sets,
+        reps: i.reps,
+        durationMin: i.durationMin,
+        timeOfDay: i.timeOfDay,
+        completed: i.completed,
+      })),
+      isRest: day.workout.isRest,
+      restLabel,
+      done: day.workout.completedCount,
+      total: day.workout.totalCount,
+      streak: day.workout.streak,
+    },
+    hydration: {
+      glasses: day.hydration.glasses,
+      target: day.hydration.target,
+      glassSizeMl: day.hydration.glassSizeMl,
+      totalMl: day.hydration.totalMl,
+      targetMl: day.hydration.targetMl,
+      met: day.hydration.met,
+    },
+    screen: {
+      totalMinutes: day.screen.totalMinutes,
+      limitMinutes: day.screen.limitMinutes,
+      byCategory: day.screen.byCategory,
+      met: day.screen.met,
+      overLimit: day.screen.overLimit,
+    },
+    progress: {
+      schedulePercent: day.progress.schedule.percent,
+      workoutPercent: day.progress.workout.percent,
+      hydrationPercent: day.progress.hydration.percent,
+      screenPercent: day.progress.screen.percent,
+      overall: day.progress.overall,
+    },
+  };
+}
+
 function noteSummary(note: DailyNote): {
   date: string;
   title: string;
@@ -90,7 +153,8 @@ export function notesRouter(db: DatabaseSync): Router {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const date = noteDate(body.date);
     const { pending, completed } = buildNoteSnapshot(db, date);
-    const result = await generateDailyNote({ date, pending, completed });
+    const board = buildBoardNote(db, date);
+    const result = await generateDailyNote({ date, pending, completed, board });
     res.json(result);
   });
 

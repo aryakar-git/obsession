@@ -9,6 +9,7 @@ import { FeedbackProvider } from './context/FeedbackContext';
 
 // Each page loads on demand so the charting library only ships with the pages that draw charts.
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const DailyGoalBoard = lazy(() => import('./pages/DailyGoalBoard').then((m) => ({ default: m.DailyGoalBoard })));
 const AnnualBoard = lazy(() => import('./pages/AnnualBoard').then((m) => ({ default: m.AnnualBoard })));
 const MonthlyBoard = lazy(() => import('./pages/MonthlyBoard').then((m) => ({ default: m.MonthlyBoard })));
 const Tasks = lazy(() => import('./pages/Tasks').then((m) => ({ default: m.Tasks })));
@@ -17,6 +18,7 @@ const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'Dashboard',
+  '/daily': 'Daily Goal Board',
   '/annual': 'Annual board',
   '/monthly': 'Monthly board',
   '/tasks': 'Tasks',
@@ -104,6 +106,7 @@ function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Dashboard />} />
+        <Route path="daily" element={<DailyGoalBoard />} />
         <Route path="annual" element={<AnnualBoard />} />
         <Route path="monthly" element={<MonthlyBoard />} />
         <Route path="tasks" element={<Tasks />} />

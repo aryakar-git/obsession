@@ -157,11 +157,64 @@ export function initSchema(db: DatabaseSync): void {
       value TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS time_blocks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'other' CHECK (category IN ('focus', 'study', 'workout', 'personal', 'screen', 'other')),
+      start_min INTEGER NOT NULL CHECK (start_min >= 0 AND start_min < 1440),
+      end_min INTEGER NOT NULL CHECK (end_min > start_min AND end_min <= 1440),
+      actual_start_min INTEGER CHECK (actual_start_min IS NULL OR (actual_start_min >= 0 AND actual_start_min < 1440)),
+      actual_end_min INTEGER CHECK (actual_end_min IS NULL OR (actual_end_min > 0 AND actual_end_min <= 1440)),
+      completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS workout_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      exercise TEXT NOT NULL,
+      sets INTEGER NOT NULL DEFAULT 1 CHECK (sets BETWEEN 1 AND 50),
+      reps INTEGER CHECK (reps IS NULL OR (reps BETWEEN 1 AND 1000)),
+      duration_min INTEGER CHECK (duration_min IS NULL OR (duration_min BETWEEN 1 AND 600)),
+      time_of_day TEXT NOT NULL DEFAULT '18:00',
+      completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+      completed_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      CHECK ((reps IS NOT NULL AND duration_min IS NULL) OR (reps IS NULL AND duration_min IS NOT NULL))
+    );
+
+    CREATE TABLE IF NOT EXISTS workout_days (
+      date TEXT PRIMARY KEY,
+      is_rest INTEGER NOT NULL DEFAULT 0 CHECK (is_rest IN (0, 1)),
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS hydration_days (
+      date TEXT PRIMARY KEY,
+      glasses INTEGER NOT NULL DEFAULT 0 CHECK (glasses >= 0),
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS screen_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      category TEXT NOT NULL CHECK (category IN ('study', 'social', 'entertainment')),
+      minutes INTEGER NOT NULL CHECK (minutes > 0),
+      source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual', 'focus')),
+      created_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_goals_type_year ON goals(type, year, month);
     CREATE INDEX IF NOT EXISTS idx_goals_parent ON goals(parent_id);
     CREATE INDEX IF NOT EXISTS idx_tasks_goal ON tasks(goal_id);
     CREATE INDEX IF NOT EXISTS idx_tasks_due ON tasks(due_date);
     CREATE INDEX IF NOT EXISTS idx_tasks_completed ON tasks(completed, completed_at);
+    CREATE INDEX IF NOT EXISTS idx_time_blocks_date ON time_blocks(date);
+    CREATE INDEX IF NOT EXISTS idx_workout_items_date ON workout_items(date);
+    CREATE INDEX IF NOT EXISTS idx_screen_logs_date ON screen_logs(date);
   `);
 }
 
@@ -277,9 +330,18 @@ export function getTask(db: DatabaseSync, id: number): Task | null {
 export function resetAllData(db: DatabaseSync): void {
   db.exec('BEGIN');
   try {
-    db.exec('DELETE FROM daily_notes; DELETE FROM tasks; DELETE FROM goals;');
+    db.exec(
+      `DELETE FROM daily_notes;
+       DELETE FROM tasks;
+       DELETE FROM goals;
+       DELETE FROM time_blocks;
+       DELETE FROM workout_items;
+       DELETE FROM workout_days;
+       DELETE FROM hydration_days;
+       DELETE FROM screen_logs;`,
+    );
     try {
-      db.exec("DELETE FROM sqlite_sequence WHERE name IN ('goals', 'tasks');");
+      db.exec("DELETE FROM sqlite_sequence WHERE name IN ('goals', 'tasks', 'time_blocks', 'workout_items', 'screen_logs');");
     } catch {
       // sqlite_sequence may not exist in unusual setups.
     }
