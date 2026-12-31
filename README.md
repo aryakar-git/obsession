@@ -10,7 +10,7 @@ Everything lives on your machine: goals, tasks, board entries, notes, and the SQ
 
 ---
 
-## Quick start
+## Quick start click on run.cmd in the folder
 
 **Requirements:** Node.js 24 or newer (the server uses the built-in `node:sqlite` module) and npm.
 
